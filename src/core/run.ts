@@ -15,15 +15,18 @@ import type { Catch, HoleResult, HoleSpec, Loadout, RunConfig } from './types';
 
 export const HOLES_PER_RUN = 3;
 
-/** `avoid`: the water and missions already used this run (every hole is a different kind of water and mission) */
-export function buildHole(rng: Rng, idx: number, mods: string[], avoid: { biomes?: Biome[]; missions?: string[] } = {}): HoleSpec {
+/**
+ * `avoid`: the water and missions already used this run (every hole is a different kind of water and mission).
+ * `secs`: the hole's length when something other than the modifiers sets it (a FlashGames run, src/flash).
+ */
+export function buildHole(rng: Rng, idx: number, mods: string[], avoid: { biomes?: Biome[]; missions?: string[] } = {}, secs?: number): HoleSpec {
   const flags = modFlags(mods);
   const biome = rng.pick(BIOME_IDS.filter((b) => !avoid.biomes?.includes(b)));
   const def = BIOMES[biome];
   const time: TimeOfDay = flags.time ?? rng.weighted(TIMES, (t) => (t === 'day' ? 1.3 : 1));
   const weather: Weather = flags.weather ?? rng.pick(def.weather);
   const pool = holePool(biome, time);
-  const seconds = flags.holeSeconds ?? BASE.holeSeconds;
+  const seconds = secs ?? flags.holeSeconds ?? BASE.holeSeconds;
   const mission = makeMission(rng, { pool, time, weather, secs: seconds }, avoid.missions ?? []);
   return {
     idx,

@@ -67,6 +67,11 @@ export interface FishingOpts {
   onShove?: (to: string, s: { str: number; spook: number; dir: number }) => void;
   /** the practice pond: no clock, mission, score or tips (the tutorial coaches instead) */
   tutorial?: boolean;
+  /**
+   * A FlashGames run (src/flash): the HUD shows the run's score from `score` and no cash, the menu neither pauses (the
+   * FlashGames clock never stops) nor quits, and the day's modifiers are `badges`.
+   */
+  flash?: { score: () => number; badges: { glyph: string; name: string; text: string }[] };
 }
 
 const TIPS: Record<string, string> = {
@@ -272,7 +277,7 @@ export class FishingSession {
   }
 
   pauseMenu(): void {
-    const solo = !this.o.send;
+    const solo = !this.o.send && !this.o.flash;
     if (solo) this.paused = true;
     this.input.held = false;
     const p = session.profile;
@@ -287,21 +292,23 @@ export class FishingSession {
         'div.col',
         { style: 'width:440px' },
         h('h2', solo ? 'Paused' : 'Menu'),
-        solo ? '' : h('div.small.dim', 'The lake keeps going for everyone else.'),
+        solo ? '' : h('div.small.dim', this.o.flash ? 'The clock keeps running.' : 'The lake keeps going for everyone else.'),
         slider('Sound', p.settings.sfx, (x) => (p.settings.sfx = x)),
         slider('Music', p.settings.music, (x) => (p.settings.music = x)),
         h('button.primary.big', { onclick: () => close() }, 'Back to fishing'),
-        h(
-          'button.red',
-          {
-            onclick: () => {
-              close();
-              this.o.onQuit?.();
-            },
-          },
-          solo ? 'Quit this run' : 'Leave the game',
-        ),
-        h('div.small.dim', solo ? 'Quitting ends the run here. Anything you bought is still yours.' : 'Your catches and purchases so far are saved.'),
+        this.o.flash
+          ? ''
+          : h(
+              'button.red',
+              {
+                onclick: () => {
+                  close();
+                  this.o.onQuit?.();
+                },
+              },
+              solo ? 'Quit this run' : 'Leave the game',
+            ),
+        this.o.flash ? '' : h('div.small.dim', solo ? 'Quitting ends the run here. Anything you bought is still yours.' : 'Your catches and purchases so far are saved.'),
       ),
       {
         onClose: () => {
@@ -531,7 +538,8 @@ export class FishingSession {
     );
     this.els.board = h('div.board');
     const charms = this.o.charms.length ? h('div.row', { style: 'gap:6px;position:absolute;left:20px;bottom:20px;pointer-events:auto' }, ...this.o.charms.map((c) => charmIcon(c, true))) : '';
-    const mods = this.o.mods.length ? h('div.row', { style: 'gap:6px;position:absolute;left:20px;bottom:76px' }, ...this.o.mods.map((m) => h('span.chip', { title: MOD[m]?.text }, `${MOD[m]?.glyph} ${MOD[m]?.name}`))) : '';
+    const badges: { glyph: string; name: string; text: string }[] = this.o.flash ? this.o.flash.badges : this.o.mods.map((m) => MOD[m]!).filter((m) => !!m);
+    const mods = badges.length ? h('div.row', { style: 'gap:6px;position:absolute;left:20px;bottom:76px' }, ...badges.map((m) => h('span.chip', { title: m.text }, `${m.glyph} ${m.name}`))) : '';
     // keys: walk, and in co-op the shove with its recharge
     this.els.shoveBar = h('i');
     this.els.shoveText = h('b', 'Shove');
@@ -547,10 +555,10 @@ export class FishingSession {
       h(
         'div.hud-top',
         // the tutorial has no clock, mission or score: just the coach's card (ui/tutorial.ts)
-        this.o.tutorial ? '' : h('div.hud-box', h('div.hud-label', `${BIOMES[s.biome].name} · ${TIME_ICON[s.time]} ${TIME_NAMES[s.time]} · ${WEATHER_ICON[s.weather]} ${WEATHER_NAMES[s.weather]}`), h('div.row', { style: 'gap:10px' }, this.els.clock, h('div.col', { style: 'gap:0' }, h('b', s.name), h('span.small.dim', `Hole ${s.idx + 1} of ${this.o.holes}`)))),
+        this.o.tutorial ? '' : h('div.hud-box', h('div.hud-label', `${BIOMES[s.biome].name} · ${TIME_ICON[s.time]} ${TIME_NAMES[s.time]} · ${WEATHER_ICON[s.weather]} ${WEATHER_NAMES[s.weather]}`), h('div.row', { style: 'gap:10px' }, this.els.clock, h('div.col', { style: 'gap:0' }, h('b', s.name), h('span.small.dim', this.o.flash ? `Hole ${s.idx + 1}` : `Hole ${s.idx + 1} of ${this.o.holes}`)))),
         this.o.tutorial ? '' : this.els.mission,
         h('div.grow'),
-        h('div.col', { style: 'gap:8px;align-items:flex-end' }, h('div.row', { style: 'gap:8px;align-items:flex-start' }, this.o.tutorial ? '' : h('div.hud-box', { style: 'text-align:right' }, h('div.hud-label', 'Score'), this.els.score, h('div.row', { style: 'justify-content:flex-end;gap:10px' }, this.els.streak, this.els.cash)), h('button.tiny', { style: 'pointer-events:auto;font-size:20px;padding:4px 12px', title: 'Menu (Esc)', 'aria-label': 'Menu', onclick: () => this.pauseMenu() }, '⏸')), this.o.board ? h('div.hud-box', this.els.board) : ''),
+        h('div.col', { style: 'gap:8px;align-items:flex-end' }, h('div.row', { style: 'gap:8px;align-items:flex-start' }, this.o.tutorial ? '' : h('div.hud-box', { style: 'text-align:right' }, h('div.hud-label', 'Score'), this.els.score, h('div.row', { style: 'justify-content:flex-end;gap:10px' }, this.els.streak, this.o.flash ? '' : this.els.cash)), h('button.tiny', { style: 'pointer-events:auto;font-size:20px;padding:4px 12px', title: 'Menu (Esc)', 'aria-label': 'Menu', onclick: () => this.pauseMenu() }, '⏸')), this.o.board ? h('div.hud-box', this.els.board) : ''),
       ),
       charms,
       mods,
@@ -572,7 +580,7 @@ export class FishingSession {
     const rem = Math.ceil(this.world.remaining);
     this.set('clock', `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`);
     this.set('clockLow', String(rem <= 20), (_e, v) => this.els.clock!.classList.toggle('low', v === 'true'));
-    this.set('score', pts(this.o.runScore + this.angler.points));
+    this.set('score', pts(this.o.flash ? this.o.flash.score() : this.o.runScore + this.angler.points));
     this.set('cash', money(this.o.cash() + this.angler.points));
     const st = this.angler.streak;
     this.set('streak', st >= 2 ? `🔥 ${st} in a row +${Math.round(Math.min(BASE.streakMax, st) * this.angler.d.streakStep * 100)}%` : '');

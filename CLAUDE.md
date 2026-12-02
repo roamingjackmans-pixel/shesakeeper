@@ -25,6 +25,12 @@ only (owner's choice). Online through **Shoallhell's server** (`C:\dev\Shoallhel
   draw a full-screen layer that is mostly transparent every frame (the drive's dash was 33 ms a frame on weak GPUs).
 - Menu pictures (fish, ornaments, gear) are sprites copied into small canvases with `render/pics.ts`; never
   `toDataURL` them. The canvas resolution is capped and drops by itself on slow machines (`render/canvas.ts`).
+- **FlashGames mode** (`?flash=…`, `src/flash/`, README "Modes") must keep working: it reads and writes no save, never
+  signs in or calls the server, and must suit both run lengths (`FlashRun.limit` 300 or 900: never assume one).
+  `src/flash/flash-run.js` and `.d.ts` are FlashGames' SDK, copied unchanged (`C:\dev\FlashGames\sdk`).
+  `public/flash.json` is written from `src/flash/mods.ts` (a test checks; README says how to rewrite it); modifier
+  ids are live in old plans, so never rename one. A change to how a hole starts, scores or ends: keep
+  `tests/flash.test.ts` green.
 
 ## Commands
 ```powershell

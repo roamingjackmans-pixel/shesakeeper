@@ -78,6 +78,15 @@ friends on the same lake. Email + password accounts (the same ones as Shoallhell
   The host can add up to three twists as house rules. Everyone fishes the same lake at the same time (same bubbles,
   same clock, same Marlene), each with their own gear, shop and saves. At each hole there's 90 seconds to gear up (or
   until everyone is ready); the shop gets 75. Ranked by score at the end.
+- **FlashGames** (`?flash=…`, from https://josephjackman.com/games/flashgames/): a 5- or 15-minute speedrun with the
+  day's crazy modifiers, the same for everyone that day. Solo, signed out, saves nothing, no server. It goes straight
+  to the water with a set kit (Carbon Pro, Cork Bobber, Deluxe Bait and one run charm from the day's seed) and fishes
+  hole after hole until the clock runs out: each hole is a quarter of the run (75 s in 5 minutes, 2 minutes in 15) and
+  the last one runs to the end of the clock. No drive or gear-up screen; between holes the bait shop is three cards,
+  take one (gear swapped in, or a charm) within 10 seconds. The score is the game's own (catches, the mission's ×1.5)
+  plus treasure chests; landing Marlene leaves you The Keeper's Rod for the rest of the run. The rules are
+  `src/flash/run.ts`, the 16 modifiers `src/flash/mods.ts` (→ `public/flash.json`), the contract
+  `C:\dev\FlashGames\docs\PROTOCOL.md`.
 
 ### Leaderboard
 
@@ -102,6 +111,11 @@ npm run build
 "Play offline" works without the server. Development switches: `?bot` lets a bot fish for you (`?bot=0.8` a worse
 one), `?holesec=30` makes holes 30 seconds, `?slot=2` keeps a second sign-in in another tab.
 
+A FlashGames run on its own: `node ..\FlashGames\sdk\make-flash-url.mjs marlene,frenzy 12345 300` prints a `?flash=`
+value (modifiers, seed, seconds) to add to `http://localhost:5178/games/shesakeeper/`; the run starts a second after
+it loads (add `&bot` to watch the bot play it). After changing the modifiers, rewrite `public/flash.json` with
+`$env:FLASH_JSON='write'; npx vitest run tests/flash.test.ts; Remove-Item Env:FLASH_JSON`.
+
 ## How it deploys
 
 1. **The page** goes to GitHub Pages through the `games` repo: every push to `main` runs
@@ -122,5 +136,7 @@ src/render/   canvas drawing: the lake, anglers, fish, ornaments, gear icons, th
 src/ui/       screens: title, garage, gear-up, fishing (input + HUD), shop, results, lobby, friends; runner.ts runs a run
 src/net/      Shoallhell's API and socket, and the co-op link
 src/audio/    every sound and the music, made with Web Audio (no files)
-tests/        rules tests (the catch bar's difficulty curve, ornament curse rules, whole holes played by a bot)
+src/flash/    FlashGames mode: the SDK (flash-run.js, copied unchanged), the modifiers, the run's rules, its screens
+tests/        rules tests (the catch bar's difficulty curve, ornament curse rules, whole holes played by a bot, whole
+              FlashGames runs with every modifier)
 ```

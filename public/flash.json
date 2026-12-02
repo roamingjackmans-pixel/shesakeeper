@@ -1,0 +1,121 @@
+{
+  "v": 1,
+  "id": "shesakeeper",
+  "name": "She’s A Keeper",
+  "tagline": "A roguelite fishing game: cast into the bubbles, reel them in, chase Marlene",
+  "goal": "Fish hole after hole and land as many points as you can before time runs out. Between holes, grab one thing from the bait shop.",
+  "scoring": "Every fish scores as in the game (species × size, quality stars, streaks, gear and charms, the mission’s multiplier). Finish a hole’s mission and the whole hole scores ×1.5. Treasure chests add points. Marlene is a fortune.",
+  "maxScore": 5000000,
+  "pick": [
+    2,
+    3
+  ],
+  "modifiers": [
+    {
+      "id": "tiny",
+      "name": "Tiny Tuesday",
+      "text": "Every fish is half size, but small fish score ×3.",
+      "excludes": [
+        "heavy"
+      ]
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy Hitters",
+      "text": "Fish are 50% bigger and fight much harder.",
+      "excludes": [
+        "tiny"
+      ]
+    },
+    {
+      "id": "bath",
+      "name": "Bubble Bath",
+      "text": "Bubbles everywhere, but each one holds a single fish."
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost Lake",
+      "text": "Night at every hole. Rare fish are three times as likely.",
+      "excludes": [
+        "storm"
+      ]
+    },
+    {
+      "id": "storm",
+      "name": "Storm Chaser",
+      "text": "Storms at every hole. After each lightning flash, 8 seconds of double points.",
+      "excludes": [
+        "ghost"
+      ]
+    },
+    {
+      "id": "upside",
+      "name": "Upside Down",
+      "text": "The catch bar is upside down: hold to sink it, let go to rise. Every fish +30%."
+    },
+    {
+      "id": "marlene",
+      "name": "Marlene Watch",
+      "text": "She shows up at every hole. Cast into the golden ripple.",
+      "weight": 2
+    },
+    {
+      "id": "glassline",
+      "name": "Glass Line",
+      "text": "A fish that gets away snaps your line: 8 seconds to re-tie. Every fish +40%.",
+      "excludes": [
+        "onestrike"
+      ]
+    },
+    {
+      "id": "junk",
+      "name": "Junk Yard",
+      "text": "Junk bites twice as often and scores ×20. Boots are back in."
+    },
+    {
+      "id": "gusty",
+      "name": "Gusty",
+      "text": "Wind blows your casts sideways: watch the flag. Every fish +25%."
+    },
+    {
+      "id": "pitstop",
+      "name": "Pit Stop",
+      "text": "Holes are half as long: twice the water, twice the missions, twice the bait-shop picks."
+    },
+    {
+      "id": "grandpa",
+      "name": "Grandpa’s Tackle Box",
+      "text": "You start with the bamboo pole, the red bobber and worms. Every fish +100%.",
+      "excludes": [
+        "rich"
+      ]
+    },
+    {
+      "id": "rich",
+      "name": "Rich Uncle",
+      "text": "You start with the Golden Rod, a Trap Bobber, Golden Corn and three charms, but the bait shop is closed.",
+      "excludes": [
+        "grandpa"
+      ]
+    },
+    {
+      "id": "onestrike",
+      "name": "One Strike",
+      "text": "Let one fish get off the line and the run is over (Marlene doesn’t count). Every fish +100%.",
+      "excludes": [
+        "glassline"
+      ]
+    },
+    {
+      "id": "longarms",
+      "name": "Long Arms",
+      "text": "Casts go 80% farther: the giants (tuna, sturgeon, halibut, alligator gar) are in reach."
+    },
+    {
+      "id": "frenzy",
+      "name": "Feeding Frenzy",
+      "text": "Bites come four times as fast, but you get half as long to hook them.",
+      "weight": 2
+    }
+  ]
+}
